@@ -6,6 +6,8 @@ const rl = readline.createInterface({
   output: process.stdout
 });
 
+
+
 function iniciarCliente(nome) {
   const socket = new WebSocket('ws://localhost:8080');
 
@@ -39,6 +41,7 @@ function iniciarCliente(nome) {
 
     if (mensagem.type === 'chat') {
       console.log(`${mensagem.name}: ${mensagem.text}`);
+   
     }
   });
 

@@ -13,6 +13,40 @@ function enviarParaTodos(objeto) {
   }
 }
 
+function listarUsuarios(ws) {
+  let mensagem = ""
+
+  nomes.forEach(nome => mensagem = mensagem + nome + ' | ')
+
+  ws.send(
+    JSON.stringify({
+          type: 'system',
+          text: `Usuarios conectados: ${mensagem}`
+    })
+  )
+}
+
+
+function alterarNome(novoNome, ws){
+  const nomeAntigo = nomes.get(ws)
+
+  nomes.set(ws, novoNome)
+  nomes.delete(nomeAntigo)
+
+  ws.send(
+    JSON.stringify({
+          type: 'system',
+          text: `Seu nome de usuario foi alterado com sucesso!`
+    })
+  )
+
+  enviarParaTodos({
+      type: 'system',
+      text: `${nomeAntigo} alterou o nome de usuário para ${novoNome}`
+  });
+}
+
+
 servidor.on('connection', (ws) => {
   console.log('Nova conexao recebida.');
 
@@ -48,6 +82,17 @@ servidor.on('connection', (ws) => {
       const texto = (mensagem.text || '').trim();
 
       if (!texto) {
+        return;
+      }
+
+      if (texto === '/usuarios'){
+        listarUsuarios(ws)
+        return;
+      }
+
+      if (texto.startsWith('/nome ')) {
+        const novoNome = texto.split('/nome ')[1];
+        alterarNome(novoNome, ws)
         return;
       }
 
